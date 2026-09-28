@@ -1,4 +1,7 @@
-# CartBee Architecture: Commerce Engine Completion
+# CartBee internal architecture
+
+Audience: CartBee engineering. The [commercial product decision](product-decision.md) governs distribution: SDK/HTTP contracts are developer-facing, while the engine, persistence, Broccoli integration, providers and recovery runtime are CartBee-operated internals. Existing architecture remains valid. The Admin is an SDK/operator-API client.
+
 
 ## Core Invariant
 
@@ -23,7 +26,7 @@ This milestone completes the vertical commerce lifecycle:
 | `@cartbee/queue` | Plugin runtime and outbox → BroccoliQueue background relay | Domain, BroccoliQueue, BroccoliDB |
 | `@cartbee/api` | Fetch-compatible Request/Response HTTP routing | Core, Domain |
 | `@cartbee/api/node` | Node.js HTTP/crypto/auth adapters | Node built-ins |
-| `@cartbee/sdk` | Fetch-only client and public DTO exports | Domain types only |
+| `@cartbee/sdk` | Fetch-only client and self-contained public DTO exports | No package dependencies; approved DTO snapshot generated internally |
 | `apps/server` | Long-lived Next.js host and composition root | Server packages |
 | `apps/reference-storefront` | Plain HTML demonstration client | SDK only |
 

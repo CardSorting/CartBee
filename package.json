@@ -16,12 +16,15 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
-    "check": "npm test && npm run build --workspace=@cartbee/server && npm run build --workspace=@cartbee/reference-storefront && npm run build --workspace=@cartbee/admin && npm run test:host",
+    "check": "npm run roadmap:check && npm test && npm run build --workspace=@cartbee/server && npm run build --workspace=@cartbee/reference-storefront && npm run build --workspace=@cartbee/admin && npm run test:host",
     "test:host": "node --test test/host-smoke.mjs",
     "test:browser": "node --test test/browser-smoke.mjs && node --test test/admin-browser-smoke.mjs",
     "dev": "npm run dev --workspace=@cartbee/server",
     "admin": "npm run dev --workspace=@cartbee/admin",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "roadmap": "node scripts/roadmap.mjs",
+    "roadmap:update": "node scripts/roadmap.mjs --write",
+    "roadmap:check": "node scripts/roadmap.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^22.20.4",

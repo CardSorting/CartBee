@@ -1,153 +1,96 @@
-# Add CartBee Commerce to an Existing Website
+# Add commerce to the application you already built
 
-This guide begins from an arbitrary, existing website written in plain HTML.
-You do **not** need Next.js, React, Node on your frontend, a shopping cart plugin,
-or an entire site rewrite.
+Audience: application developers
 
-CartBee's invariant:
-> *"I already built the experience. I just need commerce."*
+Keep your frontend, framework, routes, rendering, design system and application deployment. Use `@cartbee/sdk` or the HTTP API to add commerce. CartBee operates the commerce service; a developer integration does not include engine installation, database migrations or queue workers.
 
----
+## Availability and prerequisites
 
-## 1. Start with your existing HTML
+Managed onboarding and public SDK publication remain release-gated. This guide describes the integration contract implemented by the current SDK; it does not announce an available endpoint or npm release. During internal validation, use an approved SDK artifact against a CartBee-operated test environment.
 
-Suppose you have an existing static portfolio or landing page with a product:
+For an enabled environment, obtain its API endpoint ending in `/v1`, a storefront key scoped to the intended store/environment, an active product with stock, and its allowed browser origins. CartBee's operator setup configures providers and environment access. Do not put operator credentials in a customer frontend.
 
-```html
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Handmade Pottery by Clara</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-    .product-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; }
-    button { background: #0f172a; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 15px; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { margin-top: 16px; font-size: 14px; color: #475569; }
-  </style>
-</head>
-<body>
-  <div class="product-card">
-    <h1>Handcrafted Ceramic Mug</h1>
-    <p>Hand-thrown speckled stoneware mug with matte glaze. Only a few made.</p>
-    <p><strong>$35.00</strong> (3500 minor units)</p>
-    <button id="buy-btn" type="button">Buy now</button>
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-  </div>
+The release integration will use `@cartbee/sdk` as the application dependency. No engine packages, Next.js, React or CartBee UI components are required. The SDK uses `fetch` and includes its own public declarations without private package dependencies. Custom HTTP clients remain supported.
 
-  <script type="module" src="./shop.js"></script>
-</body>
-</html>
-```
+## Connect and build your cart
 
-No CartBee markup, framework container, or special tags are required.
+```ts
+import { createCartBee } from '@cartbee/sdk'
 
----
-
-## 2. Connect CartBee with `@cartbee/sdk`
-
-In `./shop.js`, import `@cartbee/sdk`. The SDK is fetch-only and has zero dependencies:
-
-```javascript
-import { createCartBee } from 'https://esm.sh/@cartbee/sdk@0.1.0' // or import from your bundler
-
-// 1. Initialize with your API endpoint and public storefront key.
-// Never expose an operator key in client-side code!
 const cartbee = createCartBee({
-  endpoint: 'https://api.yourdomain.com/v1',
-  key: 'pk_live_your_storefront_key'
+  endpoint: 'https://cartbee-endpoint.example/v1', // Replace with issued endpoint
+  key: 'your-public-storefront-key',
 })
 
-const buyButton = document.querySelector('#buy-btn')
-const statusText = document.querySelector('#status')
+const product = await cartbee.products.get('ceramic-mug')
+if (!product.variants[0]) throw new Error('No purchasable variant')
 
-function setStatus(msg, error = false) {
-  statusText.textContent = msg
-  statusText.style.color = error ? '#dc2626' : '#16a34a'
-}
-
-buyButton.addEventListener('click', async () => {
-  buyButton.disabled = true
-  setStatus('Starting checkout…')
-
-  try {
-    // 2. Fetch the product catalog details by slug
-    const product = await cartbee.products.get('ceramic-mug')
-    const variantId = product.variants[0].id
-
-    // 3. Create a cart and add the item
-    // CartBee generates a secure token stored in the SDK instance
-    const cart = await cartbee.carts.create()
-    await cartbee.carts.add(cart.id, { variantId, quantity: 1 })
-
-    // 4. Create a checkout quote (freezes price and cart contents)
-    const checkout = await cartbee.checkout.create(cart.id)
-    setStatus(`Cart ready. Total: ${checkout.total} ${checkout.currency}. Processing payment…`)
-
-    // 5. Complete checkout: reserves stock and creates an open order
-    const order = await cartbee.checkout.complete(checkout.id)
-
-    // 6. Pay using your configured payment provider (e.g. 'stripe' or local 'test' provider)
-    // Pass a stable idempotency key for network retries
-    const payment = await cartbee.checkout.pay(checkout.id, {
-      provider: 'test' // or 'stripe' in production
-    }, {
-      idempotencyKey: crypto.randomUUID()
-    })
-
-    // 7. Verify final order status
-    const confirmedOrder = await cartbee.orders.get(order.id)
-
-    if (confirmedOrder.status === 'confirmed') {
-      setStatus(`Order #${confirmedOrder.id.slice(0, 8)} confirmed! Payment captured. Thank you!`)
-      buyButton.textContent = 'Purchased'
-    } else {
-      setStatus(`Order status: ${confirmedOrder.status} (${payment.state}).`)
-    }
-  } catch (err) {
-    console.error('Checkout error:', err)
-    if (err.code === 'out_of_stock') {
-      setStatus('Sorry, this item is sold out!', true)
-      buyButton.textContent = 'Sold out'
-    } else {
-      setStatus(err.message || 'Payment failed. Please try again.', true)
-      buyButton.disabled = false
-    }
-  }
+const createCartKey = crypto.randomUUID()
+const cart = await cartbee.carts.create({ idempotencyKey: createCartKey })
+await cartbee.carts.add(cart.id, {
+  variantId: product.variants[0].id,
+  quantity: 1,
 })
+
+const checkout = await cartbee.checkout.create(cart.id)
+const order = await cartbee.checkout.complete(checkout.id)
 ```
 
----
+Completing checkout creates an open order and reserves inventory. It does not prove payment success. Your application decides how to display checkout, collect any provider-required action, and present order status. CartBee never requires the customer experience to be rebuilt around its routes.
 
-## 3. How the Lifecycle Works Behind the Scenes
+Prices are integer minor units: `{ amount: 3500, currency: 'USD' }` is $35.00. Each store has one currency. Starting checkout locks that cart and freezes its quote; handle the API's state/conflict errors instead of assuming the cart remains editable.
 
-When the customer clicks **Buy now**:
-1. **Cart Creation**: Creates a cart and issues a hashed capability token `X-Cart-Token` kept in the SDK.
-2. **Checkout Freezing**: Quotes the catalog price and locks the cart from tampering.
-3. **Checkout Complete**: Generates an open order and places a **bounded inventory reservation** (default 15 minutes). If the customer walks away or payment fails, the stock is automatically returned to available inventory.
-4. **Payment Execution**: CartBee calls the payment provider. If the provider returns `SUCCESS`:
-   - Inventory reservation is atomically **committed**.
-   - Order state advances to **confirmed**.
-   - A **fulfillment record** is automatically requested.
-   - Domain events (`payment.captured`, `order.confirmed`, `fulfillment.requested`) are written to PostgreSQL outbox for background plugins.
-5. **No Framework Lock-in**: Your frontend stays exactly as you designed it.
+## Payment and order status
 
----
+In an explicitly provisioned **test environment** with the deterministic provider enabled:
 
-## 4. Testing Locally
+```ts
+const paymentAttemptKey = crypto.randomUUID()
+// Persist this key for this logical payment attempt before sending it.
+const payment = await cartbee.checkout.pay(
+  checkout.id,
+  { provider: 'test' },
+  { idempotencyKey: paymentAttemptKey },
+)
 
-While developing locally, you can use `@cartbee/payment-test` with zero credit cards, no Stripe account, and no network dependencies:
+const currentOrder = await cartbee.orders.get(order.id)
+console.log(currentOrder.status, payment.state)
+```
 
-1. Enable the test provider in your CartBee server `.env`:
-   ```sh
-   CARTBEE_TEST_PAYMENT=true
-   CARTBEE_TEST_CALLBACK_SECRET=a_random_32_character_secret_string
-   ```
-2. In your frontend client, use `{ provider: 'test' }`.
-3. To simulate edge cases in development:
-   - `{ provider: 'test', metadata: { outcome: 'failure' } }` tests payment rejection.
-   - `{ provider: 'test', metadata: { outcome: 'requires_action' } }` tests asynchronous webhooks.
-   - `{ provider: 'test', metadata: { outcome: 'timeout' } }` tests network timeouts and automated reconciliation.
+Production uses the provider configured by CartBee for that production environment. No particular live gateway is selected by this guide. Provider results may need customer action or reconciliation. A network error does not prove a payment failed: preserve the checkout, order, and attempt key, and retrieve their state before deciding what to show. Do not start a fresh payment attempt merely because the response was lost.
 
-That is the entire integration.
+The test provider supports deterministic rejection and timeout scenarios for certification. Customers select a configured test flow; they do not install internal provider packages or operate recovery workers. Test and production credentials, commerce state and provider identities must remain separate. The managed isolation gate must pass before live use; naming conventions alone do not enforce it.
+
+## Sessions and retries
+
+The SDK remembers tokens only in its client instance. Save `cart.id` and `cart.accessToken` in your application's shopper session when a flow crosses reloads or requests. Restore the client with the cart credential:
+
+```ts
+const resumed = createCartBee({
+  endpoint: 'https://cartbee-endpoint.example/v1',
+  key: 'your-public-storefront-key',
+  cartToken: savedCartAccessToken, // Value retrieved from your shopper session
+})
+const currentCart = await resumed.carts.get(savedCartId)
+```
+
+Choose session storage appropriate to your application. Never put cart credentials in URLs or logs, and never reuse a client instance across shoppers on a shared server. Keep the same idempotency key for retries of the same mutation; use a fresh key for a genuinely new action. Persist workflow identifiers instead of rerunning cart creation and checkout on every button click. Disable duplicate submission while an action is pending and show actionable empty/out-of-stock/conflict states.
+
+## Errors and support context
+
+```ts
+import { CartBeeError } from '@cartbee/sdk'
+
+try {
+  await resumed.carts.get(savedCartId)
+} catch (error) {
+  if (error instanceof CartBeeError) {
+    console.log(error.code, error.status, error.requestId)
+  }
+  throw error
+}
+```
+
+Use the structured code for application behavior and retain the request ID for authorized support correlation. Do not log request headers, keys, cart tokens or customer-sensitive payloads. See [HTTP contracts](api.md) for methods and authority rules.
+
+Your application stays replaceable: the SDK is a thin client, HTTP contracts remain available, and your UI/hosting belong to you. Data export/portability and compatibility are explicit managed-release requirements, not a promise that an unimplemented export endpoint exists today.

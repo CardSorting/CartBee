@@ -1,4 +1,7 @@
-# Events and plugins
+# Internal events and CartBee-operated plugins
+
+Audience: CartBee engineers. This document describes private runtime integration primitives. Customers are not authorized to upload arbitrary TypeScript for CartBee to execute. Public integrations use approved API/event/webhook contracts; an outbound webhook product or managed plugin runtime needs a separate decision. The existing events read API and plugin-inspection operator DTOs do not grant runtime installation access.
+
 
 ## Versioned envelope
 

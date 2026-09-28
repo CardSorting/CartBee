@@ -1,4 +1,7 @@
-# Operating the initial engine
+# Operating the managed CartBee service
+
+Audience: CartBee engineering and service operators. Customers integrate through SDK/HTTP; they do not operate these components. This runbook documents the current host; managed onboarding and production certification remain roadmap gates.
+
 
 ## Deployment contract
 
@@ -19,10 +22,7 @@ operator administration are not implemented.
 
 ## Setup and migration
 
-Build workspaces, set `.env`, then run `npm run db:migrate`. Migration 001 uses
-a transactional advisory lock and `CREATE ... IF NOT EXISTS` for repeat-safe
-initial setup. It is **not** a general schema evolution system. Future migrations
-must be numbered and tracked before changing an existing schema.
+Build workspaces, set `.env`, then run `npm run db:migrate`. The current migrator applies numbered migrations 001–003 under a transactional advisory lock and records names in `cartbee.schema_migrations`. Upgrade fixtures, applied-SQL integrity and restore evidence remain hardening work; do not rewrite already-applied migrations.
 
 The host verifies that the configured store exists; it does not run schema DDL on
 request. Currency is fixed at initial store provisioning, and existing store
@@ -30,7 +30,7 @@ configuration is not silently overwritten.
 
 The private `cartbee` schema should not be added to Supabase's exposed Data API
 schemas. Use a dedicated server DB role with only the necessary schema/table/
-sequence privileges. Never give a database URL or operator API key to a browser.
+sequence privileges. Never give database credentials to a browser or operator credentials to a customer-facing storefront. CartBee Admin uses the authorized operator contract; production session handling is a separate managed release gate.
 
 ## Keys, metadata, logs
 
@@ -81,12 +81,16 @@ crash-recovery drills remain operator responsibilities.
 - Inventory is not reserved by carts or checkout. It is consumed atomically when
   the unpaid order is placed. Concurrent buyers may receive `out_of_stock`.
 - A started checkout locks its cart and freezes its quote. No expiry/reopen flow.
-- Orders are unpaid and there is no cancellation/restock/refund workflow yet.
-- No external payments, tax, shipping, customer PII, or address collection.
+- Checkout completion creates an open order with a bounded inventory reservation. Payment, refund, cancellation and fulfillment lifecycles are implemented; a real provider integration remains release-gated.
+- The bundled provider is deterministic test-only. Advanced tax/shipping and customer/address collection are not implied by the managed-service decision; validate the intended pilot business scope.
 - Coarse per-store locks serialize reads and writes. Measure before optimizing.
 - Plugin grants constrain provided capabilities, not Node's ambient permissions.
-- No dashboard, hosted service, message broker, Redis, or Kubernetes requirement.
+- Admin is an existing SDK client. The managed-service product does not require customers to operate a database, queue, message broker or container orchestrator.
 
 The integration suite uses real PostgreSQL and local persistent queue files. It
 proves tested transaction/delivery boundaries, not payment readiness, horizontal
 scalability, disaster recovery completeness, or production security certification.
+
+## Managed environments
+
+CartBee owns store provisioning, secrets, persistence, backups, runtime identity and provider configuration. Keep test and production credentials, databases/queue workspaces and provider identities separated by the managed environment decision before a live pilot. Do not infer enforcement from a `pk_` name or rely on private source for security. The current sample host is not a completed account/billing/environment control plane.

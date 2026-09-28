@@ -1,0 +1,527 @@
+{
+  "version": 2,
+  "updated": "2026-09-28",
+  "items": [
+    {
+      "id": "R01",
+      "title": "Establish a trustworthy development baseline",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [],
+      "adr": "docs/adr/0003-repeatable-quality-gates.md",
+      "outcome": "Make CartBee internal development and managed releases repeatably verifiable without preparing a public engine distribution.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R01-G1",
+          "criterion": "Root CI runs governance checks, npm run check, and both browser smoke tests from a clean checkout.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R01-G2",
+          "criterion": "CI uses stable required-check names, read-only default permissions, pinned actions, final-revision checks, and failure artifacts. Verify a deliberately failing test causes the CI job to fail; repository ruleset enforcement is R09.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R01-G3",
+          "criterion": "Developer docs lead with SDK/HTTP integration; deployment/recovery/internal-plugin docs stay internal. Distribution checks reject accidental engine publication and preserve Admin-as-client boundaries and third-party notices.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 2,
+      "risk": "medium",
+      "horizon": "now",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R11",
+      "title": "Validate an external customer and operator journey early",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R01"
+      ],
+      "adr": "docs/adr/0012-vertical-slices.md",
+      "outcome": "Prove an existing application can consume a CartBee-operated test environment without adopting CartBee UI, routing, deployment or internal infrastructure.",
+      "blockedReason": null,
+      "revision": 2,
+      "risk": "medium",
+      "horizon": "next",
+      "size": "One reviewable vertical slice per PR; split the iteration if acceptance cannot be demonstrated within five working days.",
+      "gates": [
+        {
+          "id": "R11-G1",
+          "criterion": "An isolated external SDK consumer and Admin use a CartBee-operated test endpoint to create stock, purchase, refresh/resume the cart, reconcile uncertainty, refund and fulfill separate orders. The developer installs only the SDK and never runs database/queue/migration tooling.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R11-G2",
+          "criterion": "Exercise empty catalog, out-of-stock, network retry, duplicate submit, invalid cart credentials, and rejected cross-origin requests. UI flow has keyboard/focus and actionable error checks; browser assertions verify outcomes, not screenshots alone.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R11-G3",
+          "criterion": "Record developer integration friction and time-to-first-sandbox-order; verify plain HTTP escape hatches and framework independence. Bound pilot tax/shipping/data needs, without treating customer self-hosting or engine modification as onboarding.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "Prove schema upgrades and integrity",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R01"
+      ],
+      "adr": "docs/adr/0004-forward-schema-evolution.md",
+      "outcome": "Protect existing commerce state during every subsequent iteration.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R02-G1",
+          "criterion": "Fresh install, historical-schema upgrade, repeat migration, concurrent migrators, and failed migration are covered.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R02-G2",
+          "criterion": "Applied-migration integrity and legacy-ledger adoption are explicit and tested.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R02-G3",
+          "criterion": "A rollback-compatible upgrade or an isolated restore rehearsal preserves commerce invariants.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 1,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R10",
+      "title": "Define service signals before reliability experiments",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R01"
+      ],
+      "adr": "docs/adr/0011-service-objectives.md",
+      "outcome": "Make degraded behavior visible before fault injection and provider rollout.",
+      "blockedReason": null,
+      "revision": 1,
+      "risk": "medium",
+      "horizon": "next",
+      "size": "One reviewable vertical slice per PR; split the iteration if acceptance cannot be demonstrated within five working days.",
+      "gates": [
+        {
+          "id": "R10-G1",
+          "criterion": "Define numerator/denominator and exclusions for valid checkout success, latency, outbox age, overdue recovery, and unresolved money. Separate provider declines from platform faults and prevent secret or unbounded-cardinality labels.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R10-G2",
+          "criterion": "Controlled queue/provider/database faults change the intended signals and trigger actionable alerts. Distinguish liveness from dependency readiness and verify the operator can locate the affected store/operation.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R10-G3",
+          "criterion": "Record baseline workload and measured latency/throughput/queue age with environment and sample size; set pilot targets before rollout. Money duplication and tenant leakage remain zero-tolerance invariants, not an error budget.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "title": "Prove hard-crash recovery and shutdown bounds",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R02",
+        "R10"
+      ],
+      "adr": "docs/adr/0005-crash-recovery-contract.md",
+      "outcome": "Close the gap between graceful restart tests and interrupted durable work.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R03-G1",
+          "criterion": "Subprocess crash tests cover commit/enqueue/acknowledgement and provider-success/local-resolution boundaries.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R03-G2",
+          "criterion": "Fault injection at each named persistence boundary proves zero duplicate external money effects, zero lost committed events, no overselling, and no double inventory release; report seeds, repeated runs, and any nondeterminism.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R03-G3",
+          "criterion": "Hung requests and providers respect a documented shutdown deadline.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 1,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R04",
+      "title": "Introduce production operator authority",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R01"
+      ],
+      "adr": "docs/adr/0006-operator-authority.md",
+      "outcome": "Make managed vendor/operator actions attributable, revocable, and store-scoped through the same SDK/operator contracts used by Admin.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R04-G1",
+          "criterion": "Accept the minimum managed operator identity/session and audit design; preserve account/store attribution without inventing billing, plans, or a general account hierarchy.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R04-G2",
+          "criterion": "Test credential rotation, revocation, expiry, per-store grants, browser session protection, and secret redaction.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R04-G3",
+          "criterion": "Remove sample operator credential defaults and record sensitive actions with an attributable actor.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 2,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R13",
+      "title": "Prove managed test/live and integration boundaries",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R04"
+      ],
+      "adr": "docs/adr/0015-managed-environment-boundaries.md",
+      "outcome": "Establish minimum managed environment authority and state separation without speculative billing or customer-code execution.",
+      "blockedReason": null,
+      "revision": 1,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Decide the smallest provisioning/isolation slice; validate it before expanding a control plane.",
+      "gates": [
+        {
+          "id": "R13-G1",
+          "criterion": "Accept a minimal account/store/environment/credential/provider mapping and CartBee-owned provisioning responsibility. Explicitly exclude pricing, billing tiers and arbitrary customer server-code execution.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "review"
+        },
+        {
+          "id": "R13-G2",
+          "criterion": "Negative tests prove test/live credential, cart capability, entity, callback, provider operation and recovery isolation even with colliding store/resource IDs; key prefixes alone cannot satisfy the gate.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "security"
+        },
+        {
+          "id": "R13-G3",
+          "criterion": "CartBee can provision and rotate/revoke environment credentials using documented internal procedures while Admin remains an SDK client. Inventory which external integration contracts actually exist; do not infer outbound webhooks from internal plugins.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "title": "Ship one sandbox payment adapter",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R03",
+        "R11",
+        "R13"
+      ],
+      "adr": "docs/adr/0007-payment-provider-conformance.md",
+      "outcome": "Operate one real sandbox provider inside CartBee while developers use stable SDK/HTTP payment contracts.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R05-G1",
+          "criterion": "Record provider selection, environment/account mapping and capability contracts. The adapter is a CartBee-operated internal plugin, not a customer-uploaded runtime.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R05-G2",
+          "criterion": "A recorded provider capability matrix covers raw-body signature verification, replay tolerance, duplicate and out-of-order callbacks, key/parameter conflicts, provider idempotency retention, unknown outcomes, authorization/capture, and partial/full refunds; unsupported capabilities are explicit.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R05-G3",
+          "criterion": "Sandbox recovery evidence demonstrates no duplicate charges/refunds across retries and process death.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "money"
+        }
+      ],
+      "revision": 2,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R06",
+      "title": "Make recovery operable and rehearse restoration",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R03",
+        "R04",
+        "R10"
+      ],
+      "adr": "docs/adr/0008-operations-and-replay.md",
+      "outcome": "CartBee operators detect, diagnose, replay and restore managed commerce failures without requiring customers to operate recovery infrastructure.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R06-G1",
+          "criterion": "Readiness, outbox/queue age, exhausted recovery, uncertain money, and overdue holds have actionable signals.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R06-G2",
+          "criterion": "Internal audited dry-run and scoped recovery/replay tooling rejects unauthorized, cross-store and cross-environment actions; developers receive safe errors and request correlation rather than internal recovery credentials.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R06-G3",
+          "criterion": "An isolated paired PostgreSQL/queue restore demonstrates measured RPO/RTO against targets agreed before the drill; reconcile pending money against remote canonical state without duplicating effects.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 2,
+      "risk": "high",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R07",
+      "title": "Release the standalone developer SDK and HTTP contract",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R11"
+      ],
+      "adr": "docs/adr/0009-versioned-release-and-pilot.md",
+      "outcome": "Ship only curated developer artifacts, consumable without the private engine or CartBee-specific frontend conventions.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R07-G1",
+          "criterion": "API/SDK/event versioning, cursor pagination, structured errors, retry/idempotency guidance, and supported runtime policy have consumer contract tests and release notes; published events remain decodable across a supported upgrade.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R07-G2",
+          "criterion": "An isolated consumer installs the actual packed SDK, type-checks and runs it without private workspace links, engine dependencies or framework requirements; browser and plain HTTP flows remain certified.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        },
+        {
+          "id": "R07-G3",
+          "criterion": "Review SDK-specific licensing/publication, artifact allowlist, contract compatibility, data-portability expectations and developer-only docs. Engine packages/source, internal plugins, topology and tooling are excluded; publish no internal workspace packages.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "test"
+        }
+      ],
+      "revision": 2,
+      "risk": "medium",
+      "horizon": "next",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    },
+    {
+      "id": "R12",
+      "title": "Review application and release supply-chain risks",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R04",
+        "R07"
+      ],
+      "adr": "docs/adr/0013-security-and-supply-chain.md",
+      "outcome": "Verify managed-service authority, environment isolation and SDK-only distribution; private source is not a security mechanism.",
+      "blockedReason": null,
+      "revision": 2,
+      "risk": "high",
+      "horizon": "later",
+      "size": "One reviewable vertical slice per PR; split the iteration if acceptance cannot be demonstrated within five working days.",
+      "gates": [
+        {
+          "id": "R12-G1",
+          "criterion": "Produce a scoped threat model and a version-pinned applicable OWASP ASVS control list with evidence or reasoned exclusions for operator sessions, tenant boundaries, public API abuse, callback authenticity, and secret handling.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "security"
+        },
+        {
+          "id": "R12-G2",
+          "criterion": "Record dependency and secret scanning, locked reproducible install, artifact/license inventory, and release provenance plan. Triage findings by exploitability with owners and expiry; unresolved critical exploitable findings block a release.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "security"
+        },
+        {
+          "id": "R12-G3",
+          "criterion": "Exercise credential compromise/revocation and vulnerable-release response; isolate untrusted CI from managed-deploy and SDK-publish credentials. Inspect developer artifacts for private engine code, infrastructure details, secrets and unintended internal packages.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "security"
+        }
+      ]
+    },
+    {
+      "id": "R09",
+      "title": "Enforce release controls and rehearse progressive delivery",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R01",
+        "R10",
+        "R12"
+      ],
+      "adr": "docs/adr/0010-progressive-delivery.md",
+      "outcome": "Enforce private engineering/release controls and prove CartBee-managed rollout and recovery, separately from SDK publication.",
+      "blockedReason": null,
+      "revision": 2,
+      "risk": "high",
+      "horizon": "later",
+      "size": "One reviewable vertical slice per PR; split the iteration if acceptance cannot be demonstrated within five working days.",
+      "gates": [
+        {
+          "id": "R09-G1",
+          "criterion": "Verify private-repository release protections and final-revision checks using controls available to the repository plan; document equivalent enforcement if a hosted feature is unavailable. These are internal service safeguards, not open-source contributor governance.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "release"
+        },
+        {
+          "id": "R09-G2",
+          "criterion": "A sandbox rollout rehearses deploy-disabled, named stable store cohort, hold, promote, disable-new-checkouts, and compatible rollback. Existing callbacks, refunds, and reconciliation continue after disabling new transactions.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "release"
+        },
+        {
+          "id": "R09-G3",
+          "criterion": "Each temporary flag has owner, purpose, safe default, cohort semantics, expiry/removal task, audit trail, and both-path tests. Error-budget/abort policy and break-glass incident follow-up are written and exercised.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "review"
+        }
+      ]
+    },
+    {
+      "id": "R08",
+      "title": "Run a bounded managed-service pilot",
+      "status": "queued",
+      "owner": null,
+      "dependsOn": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R12",
+        "R13"
+      ],
+      "adr": "docs/adr/0009-versioned-release-and-pilot.md",
+      "outcome": "Validate that developers add commerce while CartBee owns its operational burden, before wider commercial availability.",
+      "blockedReason": null,
+      "gates": [
+        {
+          "id": "R08-G1",
+          "criterion": "A reviewed pilot record specifies one named owner, eligible store cohort, maximum monetary exposure, observation duration and minimum representative transaction count, numeric latency/availability/recovery targets, and zero-tolerance money/isolation invariants.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "release"
+        },
+        {
+          "id": "R08-G2",
+          "criterion": "CartBee managed-service candidate and standalone SDK have final checks, configured production provider, proven test/live separation, CartBee-owned restore/incident response and a reviewed go/no-go. Developers are not required to deploy the engine or operate workers.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "release"
+        },
+        {
+          "id": "R08-G3",
+          "criterion": "Review pilot outcomes and incident/rollback evidence against the preregistered thresholds. Insufficient traffic is inconclusive, never a pass; expansion requires explicit review and a fresh rollout record.",
+          "status": "pending",
+          "evidence": null,
+          "kind": "release"
+        }
+      ],
+      "revision": 2,
+      "risk": "high",
+      "horizon": "later",
+      "size": "Split into independently reviewable slices; reassess after five working days without gate evidence."
+    }
+  ]
+}

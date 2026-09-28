@@ -1,4 +1,6 @@
-# CartBee Operator Surface & Headless Admin
+# CartBee vendor administration
+
+CartBee Admin is a client of the managed service using SDK/operator contracts. Vendor operators do not need engine/database access. Managed account onboarding and environment credential issuance remain release-gated; this guide describes implemented commerce workflows.
 
 CartBee Admin (`apps/admin`) is an operator client of CartBee. It answers the primary question:
 
@@ -22,22 +24,11 @@ CartBee Admin (`apps/admin`) is an operator client of CartBee. It answers the pr
 
 ---
 
-## 2. Store Bootstrap
+## 2. Connect the Admin
 
-A fresh CartBee deployment has a bounded path from empty database to operable store:
+Use the CartBee-provided Admin and the operator authority issued for the intended store/environment. Keep it separate from storefront credentials. Production identity/session controls are a release gate; the current static-key developer bootstrap is not a production login service.
 
-```bash
-# 1. Run migrations and provision store
-npm run db:migrate
-
-# 2. Start server runtime (API + background queues + test payment provider)
-npm run dev
-
-# 3. Start operator admin interface
-npm run admin
-```
-
-Open `http://localhost:3001` in your browser. Configure the API endpoint (`http://localhost:3000/v1`) and operator key (from your `.env`, e.g. `CARTBEE_OPERATOR_KEY`). The admin immediately verifies store authority and loads the store name and single-currency invariant.
+CartBee engineers can use [internal development setup](internal/engine-development.md) to run the API/Admin locally. Engine migrations and deployment are CartBee responsibilities, not vendor onboarding steps.
 
 ---
 
@@ -109,7 +100,7 @@ Open `http://localhost:3001` in your browser. Configure the API endpoint (`http:
 
 ---
 
-## 4. Verification
+## 4. Internal engineering verification
 
 ```bash
 # Run unit and integration tests including boundary assertions

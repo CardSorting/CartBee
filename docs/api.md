@@ -1,4 +1,9 @@
-# HTTP v1 and SDK
+# CartBee HTTP API and SDK
+
+Audience: developers and authorized operators. These are external contracts for the managed service, not APIs for installing or embedding the engine. Public release/onboarding remain gated. Use the endpoint and credentials issued for the intended store/environment; no live endpoint is announced here.
+
+The SDK is optional convenience over HTTP. Your frontend, framework and application deployment remain yours. Operator grants control privileged methods, including those used by CartBee Admin. Public types describe observable DTOs; internal package exports are not part of the customer contract.
+
 
 The API base URL is `/v1`. The SDK `endpoint` must include it. JSON request and
 response bodies are the same public DTOs exported by `@cartbee/sdk`.
@@ -64,7 +69,7 @@ Request bodies are limited to 64 KiB. JSON metadata is limited to 16,384 charact
 | PUT `/content/:id` | `{slug?, status?, data?, metadata?}` | `content:write` | `content.update(id, input, options?)` |
 | POST `/content/:id/publish` | `{}` | `content:write` | `content.publish(id, options?)` |
 | POST `/content/:id/archive` | `{}` | `content:write` | `content.archive(id, options?)` |
-| POST `/providers/:storeId/:provider/callback` | Raw provider payload | Verified by Provider HMAC/Signature | Handled by core callbacks |
+| POST `/providers/:storeId/:provider/callback` | Raw provider payload | Verified by Provider HMAC/Signature | CartBee-operated provider integration |
 | GET `/events?limit=50&cursor=...` | — | `events:read` | `events.list(options?)` |
 
 ---
@@ -143,3 +148,9 @@ Request bodies are limited to 64 KiB. JSON metadata is limited to 16,384 charact
 - `409 conflict`: locked state, duplicate callback with differing content, illegal state transition, or out of stock.
 - `409 out_of_stock`: inventory balance insufficient.
 - `500 internal_error`: unhandled exception.
+
+## Environment and integration boundary
+
+Use distinct test/production credentials and state. The current store-scoped API does not itself constitute a completed managed account/environment control plane; cross-environment enforcement is a release gate. Provider callbacks are inbound to CartBee and authenticated by the configured integration. The events read API is not a promise of outbound webhooks or customer plugin execution. New external integration surfaces require approved, versioned contracts.
+
+SDK errors expose `code`, `status`, and `requestId` for customer behavior and support correlation. Request correlation and privacy-aware managed logging remain release requirements. The service, not the developer application, owns reconciliation workers and durable recovery.

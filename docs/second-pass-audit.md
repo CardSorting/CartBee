@@ -1,4 +1,6 @@
-# Second engineering pass: audit before code changes
+# Historical initial-engine audit
+
+This records the pre-lifecycle implementation, not the current product or feature set. The [commercial decision](product-decision.md) governs the private managed-service product. Current code includes migrations 001–003, lifecycle recovery and Admin; preserve this document as audit history.
 
 Baseline: `npm test` passed all 14 tests on 2026-09-28. The root is not a Git
 checkout; nested Broccoli projects are left unchanged.

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "itemId": "RNN",
+  "gateId": "RNN-G1",
+  "iterationRevision": 1,
+  "criterionSha256": "REPLACE_WITH_EXACT_CRITERION_SHA256",
+  "outcome": "passed",
+  "testedCommit": "REPLACE_WITH_FULL_TESTED_COMMIT_SHA",
+  "observedAt": "YYYY-MM-DDTHH:MM:SSZ",
+  "environment": "REPLACE_WITH_RUNTIME_DATABASE_BROWSER_AND_CONFIGURATION",
+  "method": "REPLACE_WITH_EXACT_COMMAND_OR_REVIEW_PROCEDURE",
+  "artifact": "docs/iterations/RNN.md",
+  "reviewer": "REPLACE_WITH_ACTUAL_REVIEWER",
+  "reviewedAt": "YYYY-MM-DDTHH:MM:SSZ",
+  "notes": "REPLACE_WITH_OBSERVED_RESULT_LIMITATIONS_AND_REVIEW_REASONING"
+}
