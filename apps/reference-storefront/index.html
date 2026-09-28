@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CartBee · Reference client</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Your page. <span>Your commerce.</span></h1>
+      <p>A plain HTML client, connected to CartBee through its public SDK.
+        No framework, theme, or CartBee layout required.</p>
+    </header>
+    <form id="connect">
+      <h2>Connect to your engine</h2>
+      <div class="fields">
+        <label>API endpoint <input name="endpoint" type="url" value="http://127.0.0.1:3000/v1" required></label>
+        <label>Public key <input name="key" value="pk_local_development" required autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p class="hint">Use a storefront key only. Never put an operator key in a browser.</p>
+      <button type="submit">Load products</button>
+    </form>
+    <p id="status" role="status" aria-live="polite">Connect to load your catalog.</p>
+    <section id="catalog" aria-labelledby="catalog-title" hidden>
+      <h2 id="catalog-title">Products</h2>
+      <div id="products"></div>
+      <button id="more" type="button" hidden>Load more products</button>
+    </section>
+    <section id="purchase" aria-labelledby="purchase-title" hidden>
+      <h2 id="purchase-title">Your order</h2>
+      <p id="summary"></p>
+      <p class="hint">The local test provider must be enabled. No real money is collected.</p>
+      <button id="complete" type="button">Pay with test provider</button>
+    </section>
+    <footer>CartBee is the engine. This page is just one possible client.</footer>
+  </main>
+</body>
+</html>

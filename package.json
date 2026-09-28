@@ -1,0 +1,33 @@
+{
+  "name": "cartbee",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "BroccoliDB",
+    "BROCCOLIQUEUE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "check": "npm test && npm run build --workspace=@cartbee/server && npm run build --workspace=@cartbee/reference-storefront && npm run build --workspace=@cartbee/admin && npm run test:host",
+    "test:host": "node --test test/host-smoke.mjs",
+    "test:browser": "node --test test/browser-smoke.mjs && node --test test/admin-browser-smoke.mjs",
+    "dev": "npm run dev --workspace=@cartbee/server",
+    "admin": "npm run dev --workspace=@cartbee/admin",
+    "db:migrate": "node scripts/migrate.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "@types/pg": "^8.15.5",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.63.0",
+    "typescript": "^6.0.3"
+  }
+}

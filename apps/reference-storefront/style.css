@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f9f8;
+  --ink: #19352c;
+  --muted: #4b6359;
+  --accent: #176544;
+  --line: #c5d2ca;
+  --focus: #a64a06;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 58rem; margin: auto; padding: 3.5rem 1.5rem; }
+h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; margin: 0 0 1.25rem; }
+h1 span { color: var(--accent); }
+h2 { font-size: 1.35rem; margin: 0 0 1.25rem; }
+h3 { font-size: 1.1rem; margin: 0 0 .5rem; }
+p { max-width: 70ch; line-height: 1.6; overflow-wrap: anywhere; }
+header { margin-bottom: 3rem; }
+section, form { padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+label { display: grid; gap: .5rem; font-size: .95rem; font-weight: 600; }
+input, select { min-width: 0; width: 100%; padding: .8rem; border: 1px solid var(--line); border-radius: .25rem; font: inherit; color: var(--ink); background: #fff; caret-color: var(--accent); }
+button { min-height: 2.75rem; padding: .7rem 1.15rem; border: 1px solid var(--accent); border-radius: .25rem; font: inherit; font-weight: 600; background: var(--accent); color: #fff; cursor: pointer; }
+button:hover { background: #104d33; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+::selection { background: #cee7d8; color: var(--ink); }
+.hint, footer { color: var(--muted); font-size: .9rem; }
+#status { min-height: 1.6em; }
+#status[data-error="true"] { color: #9b271e; }
+.product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, 16rem) auto; gap: 1.5rem; align-items: end; padding: 1.5rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.product p { margin: 0; font-variant-numeric: tabular-nums; }
+#more { margin-top: 1.5rem; }
+footer { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1.5rem; }
+[hidden] { display: none !important; }
+@media (max-width: 620px) {
+  main { padding: 2rem 1.25rem; }
+  .fields, .product { grid-template-columns: 1fr; }
+  .product { gap: 1rem; }
+}

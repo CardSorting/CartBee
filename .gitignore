@@ -1,0 +1,9 @@
+node_modules/
+**/dist/
+**/.next/
+.state/
+.env
+.env.local
+*.tsbuildinfo
+.dietcode/
+.DS_Store

@@ -1,0 +1,25 @@
+{
+  "name": "@cartbee/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env start.mjs --dev",
+    "build": "next build",
+    "start": "node --env-file-if-exists=../../.env start.mjs"
+  },
+  "dependencies": {
+    "@cartbee/api": "0.1.0",
+    "@cartbee/core": "0.1.0",
+    "@cartbee/database": "0.1.0",
+    "@cartbee/queue": "0.1.0",
+    "@cartbee/plugin-sdk": "0.1.0",
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@cartbee/payment-test": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0"
+  }
+}
