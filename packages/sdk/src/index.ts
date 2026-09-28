@@ -4,14 +4,14 @@ import type {
   ProductStatus, ProductListOptions, OrderState, OrderListOptions,
   ContentEntry, ContentStatus, CreateContentEntry, UpdateContentEntry, ContentListOptions,
   MediaAsset, StoreSettings, UpdateStoreSettings, AttentionItem, PluginInfo, InventoryAdjustInput, Reservation
-} from '@cartbee/domain'
+} from './types.js'
 export type {
   Cart, Checkout, CreatedCart, CreateProduct, UpdateProduct, DomainEvent, InventoryItem, ListOptions,
   Metadata, Order, Page, Price, Product, ProductVariant, Payment, PaymentInput, PaymentState, Refund, RefundInput, Fulfillment, FulfillmentResolution, Outcome,
   ProductStatus, ProductListOptions, OrderState, OrderListOptions,
   ContentEntry, ContentStatus, CreateContentEntry, UpdateContentEntry, ContentListOptions,
   MediaAsset, StoreSettings, UpdateStoreSettings, AttentionItem, PluginInfo, InventoryAdjustInput, Reservation
-} from '@cartbee/domain'
+} from './types.js'
 
 export interface CartBeeOptions {
   /** API base URL, including /v1. */

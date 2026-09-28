@@ -1,7 +1,21 @@
 {
-  "name": "@cartbee/sdk", "version": "0.1.0", "type": "module", "license": "MIT",
-  "files": ["dist"],
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "scripts": { "build": "tsc -p tsconfig.json" },
-  "dependencies": { "@cartbee/domain": "0.1.0" }
+  "name": "@cartbee/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist/index.js",
+    "dist/index.d.ts",
+    "dist/types.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node ../../scripts/sdk-types.mjs --check && tsc -p tsconfig.json"
+  },
+  "private": true
 }

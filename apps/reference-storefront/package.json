@@ -1,8 +1,14 @@
 {
-  "name": "@cartbee/reference-storefront", "version": "0.1.0", "private": true, "type": "module",
+  "name": "@cartbee/reference-storefront",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node build.mjs",
     "start": "node serve.mjs"
   },
-  "dependencies": { "@cartbee/sdk": "0.1.0" }
+  "dependencies": {
+    "@cartbee/sdk": "0.1.0"
+  },
+  "license": "UNLICENSED"
 }
